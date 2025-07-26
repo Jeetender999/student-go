@@ -37,5 +37,5 @@ go.sum
 
 .env
 
-storage
+/storage
 /config

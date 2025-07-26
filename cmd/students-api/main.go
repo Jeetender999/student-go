@@ -11,15 +11,25 @@ import (
 	"time"
 
 	"github.com/jeetenderfancraze/students-api/internal/config"
+	"github.com/jeetenderfancraze/students-api/internal/http/handlers/student"
+	"github.com/jeetenderfancraze/students-api/internal/storage/sqlite"
 )
 
 func main(){
-	
+	// config setup
 	cfg := config.MustLoad()
+
+	//database setup
+	storage, err := sqlite.New(cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	slog.Info("storage intizialized successfully", slog.String("env", cfg.Env), slog.String("version", "1.0.0"))
 	router := http.NewServeMux()
-	router.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request){
-		w.Write([]byte("Welcome to the homepage"))
-	})
+	router.HandleFunc("POST /api/students", student.New(storage))
+	router.HandleFunc("GET /api/students/{id}", student.GetById(storage))
+	router.HandleFunc("GET /api/students", student.GetList(storage))
 
 	server := http.Server{
 		Addr : cfg.Addr,
